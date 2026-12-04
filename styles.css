@@ -125,6 +125,13 @@ input::placeholder { color: var(--placeholder); }
 .field-error { display: block; color: var(--danger); font-size: 12px; font-weight: 600; }
 .field-error:not(:empty) { margin-top: 6px; }
 [aria-invalid="true"] { border-color: var(--danger); }
+.cadence { min-width: 0; padding: 0; border: 0; }
+.cadence legend { padding: 0; margin-bottom: 9px; font-size: 12px; font-weight: 700; }
+.cadence-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cadence-field label { display: block; min-height: 30px; margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.3; }
+.cadence-field input { height: 42px; padding: 0 10px; border-top: 3px solid var(--step); font-weight: 700; }
+.cadence-field input[aria-invalid="true"] { border-color: var(--danger); border-top-color: var(--danger); }
+.field-help strong { color: var(--ink); }
 .primary-button { width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: space-between; background: var(--button-bg); color: var(--button-ink); border: 1px solid var(--button-bg); border-radius: 3px; padding: 0 16px; font-weight: 700; }
 .primary-button:hover { background: var(--button-hover); }
 .primary-button span { font-size: 21px; }
@@ -160,14 +167,15 @@ input::placeholder { color: var(--placeholder); }
 .result-badge { flex: 0 0 auto; color: var(--accent); }
 
 .day-track { position: relative; height: 58px; margin: 26px 8px 4px; }
-.day-track-line { position: absolute; top: 7px; left: 0; right: 0; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--s1) 0%, var(--s2) 22%, var(--s3) 56%, var(--s4) 100%); }
-.day-marker { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; color: var(--step); font-size: 10px; font-weight: 700; letter-spacing: .08em; white-space: nowrap; transform: translateX(-50%); }
+.day-track-line { position: absolute; top: 7px; left: 0; right: 0; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--s1) 0%, var(--s2) var(--p2, 22%), var(--s3) var(--p3, 56%), var(--s4) 100%); }
+.day-marker { position: absolute; top: 0; left: var(--pos); display: flex; flex-direction: column; align-items: center; color: var(--step); font-size: 10px; font-weight: 700; letter-spacing: .08em; white-space: nowrap; transform: translateX(-50%); }
 .day-marker small { color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 0; }
 .marker-dot { width: 18px; height: 18px; margin-bottom: 5px; border: 3px solid var(--panel); border-radius: 50%; background: var(--step); box-shadow: 0 0 0 2px var(--step); }
 .marker-1 { left: 0; align-items: flex-start; transform: none; }
-.marker-2 { left: 22.2%; }
-.marker-3 { left: 55.6%; }
-.marker-4 { right: 0; align-items: flex-end; transform: none; }
+.marker-4 { left: auto; right: 0; align-items: flex-end; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .day-marker { transition: left .25s ease; }
+}
 
 .edit-hint { color: var(--muted); font-size: 12px; margin: 17px 0 23px; }
 .timeline { margin: 0; padding: 0; list-style: none; }

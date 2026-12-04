@@ -79,6 +79,52 @@
       form.requestSubmit();
       assert(doc.getElementById('message-0').value !== first.value, 'Confirmed regeneration replaces edits');
 
+      const schedule = win.SequenceStudio.scheduleDays;
+      assert(schedule().join(',') === '1,3,6,10', 'Default schedule');
+      assert(schedule([1, 7, 14]).join(',') === '1,2,9,23', 'Custom gaps produce cumulative days');
+      assert(create({ company: 'Acme', persona: 'cto', challenge: 'speed', product: 'copilot', gaps: [5, 5, 5] }).map(function (s) { return s.day; }).join(',') === '1,6,11,16', 'Sequence uses custom gaps');
+      [[0, 3, 4], [31, 3, 4], [1.5, 3, 4], [NaN, 3, 4], [2, 3], 'abc'].forEach(function (gaps) {
+        let threw = false;
+        try { schedule(gaps); } catch (error) { threw = true; }
+        assert(threw, 'Invalid gaps rejected: ' + JSON.stringify(gaps));
+      });
+
+      const gap1 = doc.getElementById('gap-1');
+      const gap2 = doc.getElementById('gap-2');
+      const gap3 = doc.getElementById('gap-3');
+      function setGap(input, value) { input.value = value; input.dispatchEvent(new win.Event('input', { bubbles: true })); input.dispatchEvent(new win.Event('change', { bubbles: true })); }
+      function shownDays() { return Array.from(doc.querySelectorAll('#timeline .day-number')).map(function (n) { return Number(n.textContent); }).join(','); }
+      assert(shownDays() === '1,3,6,10', 'Timeline shows default days');
+      const callMessage = doc.getElementById('message-1');
+      callMessage.value = 'My edited call script';
+      callMessage.dispatchEvent(new win.Event('input', { bubbles: true }));
+      setGap(gap1, '7');
+      assert(shownDays() === '1,8,11,15', 'Changing a gap updates the timeline');
+      assert(callMessage.value === 'My edited call script', 'Changing a gap keeps message edits');
+      assert(doc.querySelector('label[for="message-1"]').textContent === 'Day 8 Phone call message', 'Accessible label follows new day');
+      assert(doc.querySelectorAll('#timeline .copy-button')[1].getAttribute('aria-label') === 'Copy day 8 Phone call', 'Copy button name follows new day');
+      assert(doc.querySelectorAll('#day-track .marker-day')[3].textContent === 'DAY 15', 'Day track follows new days');
+      assert(doc.getElementById('cadence-summary').textContent === 'Day 1, 8, 11, 15', 'Schedule summary updates');
+      assert(doc.getElementById('sequence-status').textContent.includes('1, 8, 11, 15'), 'Schedule change is announced');
+
+      setGap(gap2, '0');
+      assert(gap2.getAttribute('aria-invalid') === 'true', 'Out-of-range gap is flagged');
+      assert(doc.getElementById('cadence-error').textContent.length > 0, 'Out-of-range gap is explained');
+      assert(shownDays() === '1,8,11,15', 'Invalid gap does not change the timeline');
+      form.requestSubmit();
+      assert(doc.activeElement === gap2, 'Submit focuses the invalid gap');
+      assert(callMessage.value === 'My edited call script', 'Blocked submit keeps edits');
+      setGap(gap2, '2.5');
+      assert(gap2.getAttribute('aria-invalid') === 'true', 'Fractional gap is flagged');
+      setGap(gap2, '1');
+      assert(!gap2.hasAttribute('aria-invalid') && doc.getElementById('cadence-error').textContent === '', 'Fixing the gap clears the error');
+
+      setGap(gap1, '1'); setGap(gap2, '1'); setGap(gap3, '30');
+      const positions = Array.from(doc.querySelectorAll('#day-track .day-marker')).slice(1, 3).map(function (m) { return parseFloat(m.style.getPropertyValue('--pos')); });
+      assert(positions[0] >= 22 && positions[1] - positions[0] >= 22 && 100 - positions[1] >= 22, 'Track markers keep readable spacing');
+      setGap(gap1, '2'); setGap(gap2, '3'); setGap(gap3, '4');
+      assert(shownDays() === '1,3,6,10', 'Gaps reset to defaults');
+
       const steps = doc.querySelectorAll('#timeline .timeline-step');
       const stepColours = Array.from(steps).map(function (step) { return win.getComputedStyle(step.querySelector('.timeline-dot')).backgroundColor; });
       assert(steps[0].classList.contains('step-1') && steps[3].classList.contains('step-4'), 'Steps carry colour classes');

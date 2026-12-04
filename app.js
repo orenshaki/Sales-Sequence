@@ -4,9 +4,14 @@
   const form = document.getElementById('brief-form');
   const companyInput = document.getElementById('company');
   const companyError = document.getElementById('company-error');
+  const gapInputs = ['gap-1', 'gap-2', 'gap-3'].map(function (id) { return document.getElementById(id); });
+  const cadenceError = document.getElementById('cadence-error');
+  const cadenceSummary = document.getElementById('cadence-summary');
   const timeline = document.getElementById('timeline');
   const status = document.getElementById('sequence-status');
+  const MIN_TRACK_SPACING = 22;
   let originalMessages = [];
+  let currentDays = SequenceStudio.scheduleDays();
 
   form.noValidate = true;
 
@@ -21,12 +26,94 @@
     });
   }
 
+  function readGaps() {
+    const invalid = [];
+    const values = gapInputs.map(function (input) {
+      const text = input.value.trim();
+      const value = /^\d+$/.test(text) ? Number(text) : NaN;
+      if (!(value >= SequenceStudio.MIN_GAP && value <= SequenceStudio.MAX_GAP)) invalid.push(input);
+      return value;
+    });
+    return { values: values, invalid: invalid };
+  }
+
+  function showGapErrors(invalid) {
+    gapInputs.forEach(function (input) {
+      if (invalid.indexOf(input) === -1) input.removeAttribute('aria-invalid');
+      else input.setAttribute('aria-invalid', 'true');
+    });
+    cadenceError.textContent = invalid.length
+      ? 'Enter whole days from ' + SequenceStudio.MIN_GAP + ' to ' + SequenceStudio.MAX_GAP + ' between each activity.'
+      : '';
+  }
+
+  function trackPositions(days) {
+    const span = days[days.length - 1] - days[0];
+    const positions = days.map(function (day) { return ((day - days[0]) / span) * 100; });
+    for (let i = 1; i < positions.length; i++) {
+      positions[i] = Math.max(positions[i], positions[i - 1] + MIN_TRACK_SPACING);
+    }
+    positions[positions.length - 1] = 100;
+    for (let i = positions.length - 2; i > 0; i--) {
+      positions[i] = Math.min(positions[i], positions[i + 1] - MIN_TRACK_SPACING);
+    }
+    return positions;
+  }
+
+  function pad(day) { return String(day).padStart(2, '0'); }
+
+  function renderSchedule(days) {
+    currentDays = days;
+    cadenceSummary.textContent = 'Day ' + days.join(', ');
+
+    document.querySelectorAll('#preview-days span').forEach(function (chip, index) {
+      chip.textContent = 'DAY ' + pad(days[index]);
+    });
+
+    const track = document.getElementById('day-track');
+    const positions = trackPositions(days);
+    track.querySelectorAll('.day-marker').forEach(function (marker, index) {
+      marker.style.setProperty('--pos', positions[index] + '%');
+      marker.querySelector('.marker-day').textContent = 'DAY ' + days[index];
+    });
+    track.style.setProperty('--p2', positions[1] + '%');
+    track.style.setProperty('--p3', positions[2] + '%');
+
+    timeline.querySelectorAll('.timeline-step').forEach(function (item, index) {
+      const day = days[index];
+      const activity = item.dataset.activity;
+      item.querySelector('.day-number').textContent = pad(day);
+      item.querySelector('label').textContent = 'Day ' + day + ' ' + activity + ' message';
+      item.querySelector('.copy-button').setAttribute('aria-label', 'Copy day ' + day + ' ' + activity);
+    });
+  }
+
+  gapInputs.forEach(function (input) {
+    input.addEventListener('input', function () {
+      const gaps = readGaps();
+      if (gaps.invalid.length === 0) {
+        showGapErrors([]);
+        renderSchedule(SequenceStudio.scheduleDays(gaps.values));
+      } else if (input.value.trim() !== '' && gaps.invalid.indexOf(input) !== -1) {
+        showGapErrors(gaps.invalid);
+      }
+    });
+    input.addEventListener('change', function () {
+      const gaps = readGaps();
+      showGapErrors(gaps.invalid);
+      if (gaps.invalid.length === 0 && !document.getElementById('sequence-result').hidden) {
+        status.textContent = 'Schedule updated: day ' + currentDays.join(', ') + '.';
+      }
+    });
+  });
+
   function createStep(step, index) {
     const item = document.createElement('li');
     item.className = 'timeline-step step-' + (index + 1);
+    item.dataset.activity = step.activity;
     const day = document.createElement('div');
     day.className = 'timeline-day';
-    day.innerHTML = '<span class="timeline-dot" aria-hidden="true"></span><span>DAY</span><strong>' + String(step.day).padStart(2, '0') + '</strong>';
+    day.innerHTML = '<span class="timeline-dot" aria-hidden="true"></span><span>DAY</span><strong class="day-number"></strong>';
 
     const content = document.createElement('div');
     content.className = 'step-content';
@@ -42,7 +129,6 @@
     const label = document.createElement('label');
     label.className = 'sr-only';
     label.htmlFor = 'message-' + index;
-    label.textContent = 'Day ' + step.day + ' ' + step.activity + ' message';
     const message = document.createElement('textarea');
     message.id = label.htmlFor;
     message.className = 'message';
@@ -67,14 +153,13 @@
     copy.type = 'button';
     copy.className = 'copy-button';
     copy.textContent = 'Copy message';
-    copy.setAttribute('aria-label', 'Copy day ' + step.day + ' ' + step.activity);
     copy.addEventListener('click', async function () {
       try {
         if (!navigator.clipboard || !navigator.clipboard.writeText) {
           throw new Error('Clipboard unavailable');
         }
         await navigator.clipboard.writeText(message.value);
-        status.textContent = 'Day ' + step.day + ' message copied.';
+        status.textContent = 'Day ' + currentDays[index] + ' message copied.';
         copy.textContent = 'Copied';
       } catch (error) {
         message.focus();
@@ -93,10 +178,14 @@
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     const company = companyInput.value.trim();
+    const gaps = readGaps();
+    showGapErrors(gaps.invalid);
     if (!company) {
       companyError.textContent = 'Enter a company name to create your sequence.';
       companyInput.setAttribute('aria-invalid', 'true');
-      companyInput.focus();
+    }
+    if (!company || gaps.invalid.length) {
+      (!company ? companyInput : gaps.invalid[0]).focus();
       return;
     }
     if (hasEdits() && !window.confirm('Creating a new sequence will replace your edits. Continue?')) return;
@@ -105,11 +194,13 @@
         company: company,
         persona: form.elements.persona.value,
         challenge: form.elements.challenge.value,
-        product: form.elements.product.value
+        product: form.elements.product.value,
+        gaps: gaps.values
       });
       const fragment = document.createDocumentFragment();
       steps.forEach(function (step, index) { fragment.append(createStep(step, index)); });
       timeline.replaceChildren(fragment);
+      renderSchedule(steps.map(function (step) { return step.day; }));
       originalMessages = steps.map(function (step) { return step.text; });
       document.getElementById('result-company').textContent = company.replace(/\s+/g, ' ');
       document.getElementById('empty-state').hidden = true;
@@ -120,4 +211,6 @@
       companyError.textContent = 'Could not create the sequence. Check your entries and try again.';
     }
   });
+
+  renderSchedule(currentDays);
 })();

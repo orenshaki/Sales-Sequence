@@ -39,6 +39,16 @@
           <div class="field"><label for="persona">Who are you contacting?</label><select id="persona" name="persona"><option value="cto">CTO</option><option value="engineering-manager">Engineering Manager</option><option value="developer">Developer</option></select></div>
           <div class="field"><label for="challenge">Potential business challenge</label><select id="challenge" name="challenge"><option value="speed">Helping developers write code faster</option><option value="automation">Automating repetitive tasks</option><option value="collaboration">Improving collaboration between developers</option></select></div>
           <div class="field"><label for="product">GitHub product</label><select id="product" name="product"><option value="copilot">GitHub Copilot</option><option value="actions">GitHub Actions</option><option value="enterprise">GitHub Enterprise</option></select></div>
+          <fieldset class="field cadence" aria-describedby="cadence-help cadence-error">
+            <legend>Days between activities</legend>
+            <div class="cadence-grid">
+              <div class="cadence-field step-2"><label for="gap-1">Intro email to call</label><input id="gap-1" name="gap-1" type="number" inputmode="numeric" min="1" max="30" step="1" value="2" required></div>
+              <div class="cadence-field step-3"><label for="gap-2">Call to follow-up</label><input id="gap-2" name="gap-2" type="number" inputmode="numeric" min="1" max="30" step="1" value="3" required></div>
+              <div class="cadence-field step-4"><label for="gap-3">Follow-up to final</label><input id="gap-3" name="gap-3" type="number" inputmode="numeric" min="1" max="30" step="1" value="4" required></div>
+            </div>
+            <span class="field-help" id="cadence-help">Whole days, 1 to 30. Schedule: <strong id="cadence-summary">Day 1, 3, 6, 10</strong></span>
+            <span class="field-error" id="cadence-error" role="alert"></span>
+          </fieldset>
           <button class="primary-button" type="submit">Create my sequence <span aria-hidden="true">&#8599;</span></button>
           <p class="privacy-note"><span aria-hidden="true">&#9671;</span> Your details stay in this browser.</p>
         </form>
@@ -51,16 +61,16 @@
           <div class="empty-symbol" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
           <h3>A good conversation starts here.</h3>
           <p>Fill in your brief and we'll put together a sequence for you.</p>
-          <div class="preview-days" aria-label="Sequence touchpoints"><span>DAY 01</span><span>DAY 03</span><span>DAY 06</span><span>DAY 10</span></div>
+          <div class="preview-days" id="preview-days" aria-label="Sequence touchpoints"><span>DAY 01</span><span>DAY 03</span><span>DAY 06</span><span>DAY 10</span></div>
         </div>
         <div id="sequence-result" hidden>
           <div class="result-summary"><div><span class="summary-label">PREPARED FOR</span><strong id="result-company"></strong></div><span class="result-badge">4 TOUCHPOINTS <span aria-hidden="true">&#8599;</span></span></div>
-          <div class="day-track" aria-hidden="true">
+          <div class="day-track" id="day-track" aria-hidden="true">
             <span class="day-track-line"></span>
-            <span class="day-marker marker-1 step-1"><span class="marker-dot"></span>DAY 1<small>Email</small></span>
-            <span class="day-marker marker-2 step-2"><span class="marker-dot"></span>DAY 3<small>Call</small></span>
-            <span class="day-marker marker-3 step-3"><span class="marker-dot"></span>DAY 6<small>Email</small></span>
-            <span class="day-marker marker-4 step-4"><span class="marker-dot"></span>DAY 10<small>Final</small></span>
+            <span class="day-marker marker-1 step-1"><span class="marker-dot"></span><span class="marker-day">DAY 1</span><small>Email</small></span>
+            <span class="day-marker marker-2 step-2"><span class="marker-dot"></span><span class="marker-day">DAY 3</span><small>Call</small></span>
+            <span class="day-marker marker-3 step-3"><span class="marker-dot"></span><span class="marker-day">DAY 6</span><small>Email</small></span>
+            <span class="day-marker marker-4 step-4"><span class="marker-dot"></span><span class="marker-day">DAY 10</span><small>Final</small></span>
           </div>
           <p class="edit-hint">Edit each message below, then copy it when you're ready.</p>
           <ol id="timeline" class="timeline" aria-label="Prospecting sequence"></ol>
