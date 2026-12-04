@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d1c">
+  <meta name="description" content="Create an editable four-step GitHub prospecting sequence.">
+  <title>Sequence Studio | Prospecting made personal</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="sequence.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Sequence Studio home"><span class="brand-mark" aria-hidden="true">S<span>.</span></span><span>Sequence Studio</span></a>
+    <span class="topbar-note"><span class="status-dot" aria-hidden="true"></span> YOUR OUTBOUND WORKSPACE</span>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> A LITTLE MORE PERSONAL</p>
+        <h1 id="page-title">Better outreach<br><em>starts here.</em></h1>
+        <p class="intro-copy">Turn a few details into a thoughtful, four-step prospecting sequence. Make it yours before you reach out.</p>
+      </div>
+      <div class="intro-aside" aria-hidden="true"><span>01 / 04</span><strong>Good conversations<br>start with context.</strong><span>MADE FOR HUMAN CONNECTION</span></div>
+    </section>
+
+    <div class="workspace">
+      <section class="brief panel" aria-labelledby="brief-title">
+        <div class="panel-heading"><div><p class="section-kicker">THE STARTING POINT</p><h2 id="brief-title">Build your brief</h2></div><span class="heading-number" aria-hidden="true">01</span></div>
+        <p class="section-description">Tell us a little about who you want to reach.</p>
+        <form id="brief-form" aria-labelledby="brief-title">
+          <div class="field"><label for="company">Company name</label><input id="company" name="company" type="text" placeholder="e.g. Pixel Planet Games" maxlength="60" required autocomplete="organization" aria-describedby="company-help company-error"><span class="field-help" id="company-help">A fictional company is a great place to start.</span><span class="field-error" id="company-error" role="alert"></span></div>
+          <div class="field"><label for="persona">Who are you contacting?</label><select id="persona" name="persona"><option value="cto">CTO</option><option value="engineering-manager">Engineering Manager</option><option value="developer">Developer</option></select></div>
+          <div class="field"><label for="challenge">Potential business challenge</label><select id="challenge" name="challenge"><option value="speed">Helping developers write code faster</option><option value="automation">Automating repetitive tasks</option><option value="collaboration">Improving collaboration between developers</option></select></div>
+          <div class="field"><label for="product">GitHub product</label><select id="product" name="product"><option value="copilot">GitHub Copilot</option><option value="actions">GitHub Actions</option><option value="enterprise">GitHub Enterprise</option></select></div>
+          <button class="primary-button" type="submit">Create my sequence <span aria-hidden="true">&#8599;</span></button>
+          <p class="privacy-note"><span aria-hidden="true">&#9671;</span> Your details stay in this browser.</p>
+        </form>
+      </section>
+
+      <section class="sequence-panel panel" aria-labelledby="sequence-title">
+        <div class="panel-heading"><div><p class="section-kicker">YOUR OUTREACH PLAN</p><h2 id="sequence-title">The sequence</h2></div><span class="heading-number" aria-hidden="true">02</span></div>
+        <p class="section-description">Four thoughtful touchpoints, ready to make your own.</p>
+        <div id="empty-state" class="empty-state">
+          <div class="empty-symbol" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <h3>A good conversation starts here.</h3>
+          <p>Fill in your brief and we'll put together a sequence for you.</p>
+          <div class="preview-days" aria-label="Sequence touchpoints"><span>DAY 01</span><span>DAY 03</span><span>DAY 06</span><span>DAY 10</span></div>
+        </div>
+        <div id="sequence-result" hidden>
+          <div class="result-summary"><div><span class="summary-label">PREPARED FOR</span><strong id="result-company"></strong></div><span class="result-badge">4 TOUCHPOINTS <span aria-hidden="true">&#8599;</span></span></div>
+          <p class="edit-hint">Edit each message below, then copy it when you're ready.</p>
+          <ol id="timeline" class="timeline" aria-label="Prospecting sequence"></ol>
+        </div>
+        <p id="sequence-status" class="sr-only" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    <footer><span>SEQUENCE STUDIO <span aria-hidden="true">/</span> A MORE HUMAN WAY TO REACH OUT</span><span>PREPARE WITH PURPOSE.</span></footer>
+  </main>
+</body>
+</html>
