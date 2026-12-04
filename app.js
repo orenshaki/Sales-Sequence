@@ -190,11 +190,13 @@
     }
     if (hasEdits() && !window.confirm('Creating a new sequence will replace your edits. Continue?')) return;
     try {
+      const tone = form.elements.tone.value;
       const steps = SequenceStudio.createSequence({
         company: company,
         persona: form.elements.persona.value,
         challenge: form.elements.challenge.value,
         product: form.elements.product.value,
+        tone: tone,
         gaps: gaps.values
       });
       const fragment = document.createDocumentFragment();
@@ -203,6 +205,7 @@
       renderSchedule(steps.map(function (step) { return step.day; }));
       originalMessages = steps.map(function (step) { return step.text; });
       document.getElementById('result-company').textContent = company.replace(/\s+/g, ' ');
+      document.getElementById('result-tone').textContent = SequenceStudio.toneLabel(tone);
       document.getElementById('empty-state').hidden = true;
       document.getElementById('sequence-result').hidden = false;
       status.textContent = 'Your four-step sequence is ready.';

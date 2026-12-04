@@ -8,6 +8,8 @@ Each touchpoint has its own colour on the timeline. Use the **Dark mode** button
 
 The default schedule is Day 1, 3, 6 and 10. Under **Days between activities**, set each gap to a whole number of days from 1 to 30. The timeline updates immediately and keeps any message edits.
 
+Under **Message tone**, choose Friendly, Curious or Professional (the default). The tone applies when you select **Create my sequence**; if you have edited any messages, the app asks before replacing them.
+
 ## GitHub Pages
 
 In the repository settings, enable Pages and choose **Deploy from a branch**, using `main` and `/ (root)`. The site will be available at `https://orenshaki.github.io/Sales-Sequence/` after deployment.

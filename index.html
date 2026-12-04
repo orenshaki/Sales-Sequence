@@ -39,6 +39,15 @@
           <div class="field"><label for="persona">Who are you contacting?</label><select id="persona" name="persona"><option value="cto">CTO</option><option value="engineering-manager">Engineering Manager</option><option value="developer">Developer</option></select></div>
           <div class="field"><label for="challenge">Potential business challenge</label><select id="challenge" name="challenge"><option value="speed">Helping developers write code faster</option><option value="automation">Automating repetitive tasks</option><option value="collaboration">Improving collaboration between developers</option></select></div>
           <div class="field"><label for="product">GitHub product</label><select id="product" name="product"><option value="copilot">GitHub Copilot</option><option value="actions">GitHub Actions</option><option value="enterprise">GitHub Enterprise</option></select></div>
+          <fieldset class="field tone" aria-describedby="tone-help">
+            <legend>Message tone</legend>
+            <div class="tone-options">
+              <input type="radio" id="tone-friendly" name="tone" value="friendly"><label for="tone-friendly">Friendly</label>
+              <input type="radio" id="tone-curious" name="tone" value="curious"><label for="tone-curious">Curious</label>
+              <input type="radio" id="tone-professional" name="tone" value="professional" checked><label for="tone-professional">Professional</label>
+            </div>
+            <span class="field-help" id="tone-help">Applies when you create the sequence.</span>
+          </fieldset>
           <fieldset class="field cadence" aria-describedby="cadence-help cadence-error">
             <legend>Days between activities</legend>
             <div class="cadence-grid">
@@ -64,7 +73,7 @@
           <div class="preview-days" id="preview-days" aria-label="Sequence touchpoints"><span>DAY 01</span><span>DAY 03</span><span>DAY 06</span><span>DAY 10</span></div>
         </div>
         <div id="sequence-result" hidden>
-          <div class="result-summary"><div><span class="summary-label">PREPARED FOR</span><strong id="result-company"></strong></div><span class="result-badge">4 TOUCHPOINTS <span aria-hidden="true">&#8599;</span></span></div>
+          <div class="result-summary"><div><span class="summary-label">PREPARED FOR</span><strong id="result-company"></strong><span class="result-tone">Tone: <span id="result-tone"></span></span></div><span class="result-badge">4 TOUCHPOINTS <span aria-hidden="true">&#8599;</span></span></div>
           <div class="day-track" id="day-track" aria-hidden="true">
             <span class="day-track-line"></span>
             <span class="day-marker marker-1 step-1"><span class="marker-dot"></span><span class="marker-day">DAY 1</span><small>Email</small></span>

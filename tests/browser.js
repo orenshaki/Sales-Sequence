@@ -21,22 +21,36 @@
       const personaNames = ['a CTO', 'an engineering manager', 'a developer'];
       const challengeNames = ['helping developers write code faster', 'automating repetitive tasks', 'improving collaboration between developers'];
       const productNames = ['GitHub Copilot', 'GitHub Actions', 'GitHub Enterprise'];
-      for (const persona of personas) for (const challenge of challenges) for (const product of products) {
-        const brief = { company: 'Pixel Planet Games', persona, challenge, product };
+      const tones = win.SequenceStudio.tones;
+      assert(tones.join(',') === 'friendly,curious,professional', 'Three tones available');
+      for (const tone of tones) for (const persona of personas) for (const challenge of challenges) for (const product of products) {
+        const brief = { company: 'Pixel Planet Games', persona, challenge, product, tone };
         const steps = create(brief);
         assert(steps.map(function (step) { return step.day; }).join(',') === '1,3,6,10', 'Timeline days');
         assert(steps.map(function (step) { return step.activity; }).join(',') === 'Introductory email,Phone call,Follow-up email,Final follow-up', 'Timeline activities');
         for (const step of steps) {
-          assert(step.text.includes(brief.company), 'Company personalization');
-          assert(step.text.includes(personaNames[personas.indexOf(persona)]), 'Persona personalization');
-          assert(step.text.includes(challengeNames[challenges.indexOf(challenge)]), 'Challenge personalization');
-          assert(step.text.includes(productNames[products.indexOf(product)]), 'Product personalization');
-          if (step.type === 'email') assert(count(step.text) < 100, 'Email must be under 100 words');
+          assert(step.text.includes(brief.company), 'Company personalization (' + tone + ')');
+          assert(step.text.includes(personaNames[personas.indexOf(persona)]), 'Persona personalization (' + tone + ')');
+          assert(step.text.includes(challengeNames[challenges.indexOf(challenge)]), 'Challenge personalization (' + tone + ')');
+          assert(step.text.includes(productNames[products.indexOf(product)]), 'Product personalization (' + tone + ')');
+          if (step.type === 'email') assert(count(step.text) < 100, 'Email must be under 100 words (' + tone + ')');
         }
+        const longSteps = create({ company: 'a '.repeat(30).trim(), persona, challenge, product, tone });
+        assert(longSteps.filter(function (step) { return step.type === 'email'; }).every(function (step) { return count(step.text) < 100; }), 'Long company emails stay under 100 words (' + tone + ')');
       }
-      const longest = create({ company: 'a '.repeat(30).trim(), persona: 'engineering-manager', challenge: 'collaboration', product: 'enterprise' });
-      assert(longest.filter(function (step) { return step.type === 'email'; }).every(function (step) { return count(step.text) < 100; }), 'Long company emails stay under 100 words');
+      const base = { company: 'Pixel Planet Games', persona: 'cto', challenge: 'speed', product: 'copilot' };
+      const byTone = tones.map(function (tone) { return create(Object.assign({ tone: tone }, base)); });
+      for (let i = 0; i < 4; i++) {
+        assert(new Set(byTone.map(function (steps) { return steps[i].text; })).size === 3, 'Each tone has its own wording for step ' + (i + 1));
+      }
+      assert(create(base)[0].text === byTone[2][0].text, 'Professional is the default tone');
       let rejected = false;
+      try { create(Object.assign({ tone: 'sarcastic' }, base)); } catch (error) { rejected = true; }
+      assert(rejected, 'Unknown tone is rejected');
+      rejected = false;
+      try { create(Object.assign({ tone: 'toString' }, base)); } catch (error) { rejected = true; }
+      assert(rejected, 'Inherited property names are not tones');
+      rejected = false;
       try { create({ company: ' ', persona: 'cto', challenge: 'speed', product: 'copilot' }); } catch (error) { rejected = true; }
       assert(rejected, 'Blank company is rejected');
       rejected = false;
@@ -124,6 +138,22 @@
       assert(positions[0] >= 22 && positions[1] - positions[0] >= 22 && 100 - positions[1] >= 22, 'Track markers keep readable spacing');
       setGap(gap1, '2'); setGap(gap2, '3'); setGap(gap3, '4');
       assert(shownDays() === '1,3,6,10', 'Gaps reset to defaults');
+
+      assert(doc.getElementById('tone-professional').checked, 'Professional tone is selected by default');
+      assert(doc.getElementById('result-tone').textContent === 'Professional', 'Summary shows the tone');
+      const beforeTone = doc.getElementById('message-0').value;
+      doc.querySelector('label[for="tone-friendly"]').click();
+      assert(doc.getElementById('tone-friendly').checked, 'Clicking a tone selects it');
+      assert(doc.getElementById('message-0').value === beforeTone, 'Selecting a tone does not rewrite messages until created');
+      form.requestSubmit();
+      assert(doc.getElementById('message-0').value.includes('Cheers'), 'Friendly tone is applied');
+      assert(doc.getElementById('result-tone').textContent === 'Friendly', 'Summary shows the new tone');
+      doc.getElementById('tone-curious').click();
+      form.requestSubmit();
+      assert(doc.getElementById('message-1').value.includes("I'm curious"), 'Curious tone is applied');
+      doc.getElementById('tone-professional').click();
+      form.requestSubmit();
+      assert(doc.getElementById('message-0').value.includes('Kind regards'), 'Professional tone is applied');
 
       const steps = doc.querySelectorAll('#timeline .timeline-step');
       const stepColours = Array.from(steps).map(function (step) { return win.getComputedStyle(step.querySelector('.timeline-dot')).backgroundColor; });
