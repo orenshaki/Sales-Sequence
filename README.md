@@ -10,6 +10,8 @@ The default schedule is Day 1, 3, 6 and 10. Under **Days between activities**, s
 
 Under **Message tone**, choose Friendly, Curious or Professional (the default). The tone applies when you select **Create my sequence**; if you have edited any messages, the app asks before replacing them.
 
+Emails must stay under 100 words. As you edit an email, the counter below it shows how many words you have used, and turns amber when you have 10 or fewer left. At 100 words or more, the message box turns red, a warning says how many words to remove, and the summary at the top shows how many emails are too long. Phone call scripts show a word count but have no limit.
+
 ## GitHub Pages
 
 In the repository settings, enable Pages and choose **Deploy from a branch**, using `main` and `/ (root)`. The site will be available at `https://orenshaki.github.io/Sales-Sequence/` after deployment.

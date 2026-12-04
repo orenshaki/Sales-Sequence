@@ -107,6 +107,17 @@
     });
   });
 
+  function updateWordCheck() {
+    const check = document.getElementById('word-check');
+    const emails = timeline.querySelectorAll('.message[data-word-limit]');
+    const over = Array.prototype.filter.call(emails, function (email) { return email.hasAttribute('aria-invalid'); }).length;
+    const limit = SequenceStudio.EMAIL_WORD_LIMIT;
+    check.textContent = over === 0
+      ? 'All emails under ' + limit + ' words'
+      : over + ' ' + (over === 1 ? 'email' : 'emails') + ' over ' + limit + ' words';
+    check.classList.toggle('over-limit', over > 0);
+  }
+
   function createStep(step, index) {
     const item = document.createElement('li');
     item.className = 'timeline-step step-' + (index + 1);
@@ -140,15 +151,54 @@
     const count = document.createElement('span');
     count.id = 'message-count-' + index;
     count.className = 'word-count';
+    const countText = document.createElement('span');
+    count.append(countText);
     message.setAttribute('aria-describedby', count.id);
-    function updateCount() {
-      const words = SequenceStudio.wordCount(message.value);
-      const tooLong = step.type === 'email' && words >= 100;
-      count.textContent = words + ' words' + (step.type === 'email' ? (tooLong ? ' - shorten to under 100' : ' / under 100') : '');
-      count.classList.toggle('over-limit', tooLong);
+    const isEmail = step.type === 'email';
+    const limit = SequenceStudio.EMAIL_WORD_LIMIT;
+    let warning = null;
+    let meterFill = null;
+    if (isEmail) {
+      message.dataset.wordLimit = String(limit);
+      const meter = document.createElement('span');
+      meter.className = 'word-meter';
+      meter.setAttribute('aria-hidden', 'true');
+      meterFill = document.createElement('span');
+      meter.append(meterFill);
+      count.prepend(meter);
+      warning = document.createElement('p');
+      warning.id = 'message-warning-' + index;
+      warning.className = 'word-warning';
+      warning.hidden = true;
+      message.setAttribute('aria-describedby', count.id + ' ' + warning.id);
     }
-    message.addEventListener('input', updateCount);
-    updateCount();
+    let wasOver = false;
+    function updateCount(announce) {
+      const words = SequenceStudio.wordCount(message.value);
+      if (!isEmail) {
+        countText.textContent = words + ' words';
+        return;
+      }
+      const over = words >= limit;
+      const near = !over && words >= limit - 10;
+      countText.textContent = words + ' / ' + (limit - 1) + ' words' + (near ? ' - ' + (limit - 1 - words) + ' left' : '');
+      count.classList.toggle('near-limit', near);
+      count.classList.toggle('over-limit', over);
+      meterFill.style.width = Math.min(100, words / (limit - 1) * 100) + '%';
+      warning.hidden = !over;
+      warning.textContent = over ? 'Too long: remove ' + (words - limit + 1) + ' ' + (words - limit + 1 === 1 ? 'word' : 'words') + ' to get this email under ' + limit + ' words.' : '';
+      if (over) message.setAttribute('aria-invalid', 'true');
+      else message.removeAttribute('aria-invalid');
+      if (announce && over !== wasOver) {
+        status.textContent = over
+          ? 'Day ' + currentDays[index] + ' email is over ' + limit + ' words.'
+          : 'Day ' + currentDays[index] + ' email is back under ' + limit + ' words.';
+      }
+      wasOver = over;
+      updateWordCheck();
+    }
+    message.addEventListener('input', function () { updateCount(true); });
+    updateCount(false);
     const copy = document.createElement('button');
     copy.type = 'button';
     copy.className = 'copy-button';
@@ -159,7 +209,7 @@
           throw new Error('Clipboard unavailable');
         }
         await navigator.clipboard.writeText(message.value);
-        status.textContent = 'Day ' + currentDays[index] + ' message copied.';
+        status.textContent = 'Day ' + currentDays[index] + ' message copied.' + (message.hasAttribute('aria-invalid') ? ' It is over ' + limit + ' words.' : '');
         copy.textContent = 'Copied';
       } catch (error) {
         message.focus();
@@ -170,7 +220,9 @@
     });
     message.addEventListener('input', function () { copy.textContent = 'Copy message'; });
     actions.append(count, copy);
-    content.append(header, label, message, actions);
+    content.append(header, label, message);
+    if (warning) content.append(warning);
+    content.append(actions);
     item.append(day, content);
     return item;
   }
@@ -202,6 +254,7 @@
       const fragment = document.createDocumentFragment();
       steps.forEach(function (step, index) { fragment.append(createStep(step, index)); });
       timeline.replaceChildren(fragment);
+      updateWordCheck();
       renderSchedule(steps.map(function (step) { return step.day; }));
       originalMessages = steps.map(function (step) { return step.text; });
       document.getElementById('result-company').textContent = company.replace(/\s+/g, ' ');

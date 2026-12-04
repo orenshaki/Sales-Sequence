@@ -91,10 +91,13 @@
     ];
   }
 
+  // Emails must stay under this many words.
+  const EMAIL_WORD_LIMIT = 100;
+
   function wordCount(text) {
     const words = text.trim().match(/\S+/g);
     return words ? words.length : 0;
   }
 
-  global.SequenceStudio = { createSequence, scheduleDays, wordCount, DEFAULT_GAPS, MIN_GAP, MAX_GAP, DEFAULT_TONE, toneLabel: function (key) { return Object.prototype.hasOwnProperty.call(TONES, key) ? TONES[key].label : ''; }, tones: Object.keys(TONES) };
+  global.SequenceStudio = { createSequence, scheduleDays, wordCount, EMAIL_WORD_LIMIT, DEFAULT_GAPS, MIN_GAP, MAX_GAP, DEFAULT_TONE, toneLabel: function (key) { return Object.prototype.hasOwnProperty.call(TONES, key) ? TONES[key].label : ''; }, tones: Object.keys(TONES) };
 })(globalThis);
