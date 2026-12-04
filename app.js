@@ -23,7 +23,7 @@
 
   function createStep(step, index) {
     const item = document.createElement('li');
-    item.className = 'timeline-step';
+    item.className = 'timeline-step step-' + (index + 1);
     const day = document.createElement('div');
     day.className = 'timeline-day';
     day.innerHTML = '<span class="timeline-dot" aria-hidden="true"></span><span>DAY</span><strong>' + String(step.day).padStart(2, '0') + '</strong>';

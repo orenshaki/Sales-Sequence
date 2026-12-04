@@ -7,13 +7,17 @@
   <meta name="description" content="Create an editable four-step GitHub prospecting sequence.">
   <title>Sequence Studio | Prospecting made personal</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
   <script defer src="sequence.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="./" aria-label="Sequence Studio home"><span class="brand-mark" aria-hidden="true">S<span>.</span></span><span>Sequence Studio</span></a>
-    <span class="topbar-note"><span class="status-dot" aria-hidden="true"></span> YOUR OUTBOUND WORKSPACE</span>
+    <div class="topbar-actions">
+      <span class="topbar-note"><span class="status-dot" aria-hidden="true"></span> YOUR OUTBOUND WORKSPACE</span>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false"><span class="theme-icon" aria-hidden="true"></span>Dark mode</button>
+    </div>
   </header>
 
   <main class="page-shell">
@@ -51,6 +55,13 @@
         </div>
         <div id="sequence-result" hidden>
           <div class="result-summary"><div><span class="summary-label">PREPARED FOR</span><strong id="result-company"></strong></div><span class="result-badge">4 TOUCHPOINTS <span aria-hidden="true">&#8599;</span></span></div>
+          <div class="day-track" aria-hidden="true">
+            <span class="day-track-line"></span>
+            <span class="day-marker marker-1 step-1"><span class="marker-dot"></span>DAY 1<small>Email</small></span>
+            <span class="day-marker marker-2 step-2"><span class="marker-dot"></span>DAY 3<small>Call</small></span>
+            <span class="day-marker marker-3 step-3"><span class="marker-dot"></span>DAY 6<small>Email</small></span>
+            <span class="day-marker marker-4 step-4"><span class="marker-dot"></span>DAY 10<small>Final</small></span>
+          </div>
           <p class="edit-hint">Edit each message below, then copy it when you're ready.</p>
           <ol id="timeline" class="timeline" aria-label="Prospecting sequence"></ol>
         </div>

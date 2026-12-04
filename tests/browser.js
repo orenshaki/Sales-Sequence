@@ -79,6 +79,24 @@
       form.requestSubmit();
       assert(doc.getElementById('message-0').value !== first.value, 'Confirmed regeneration replaces edits');
 
+      const steps = doc.querySelectorAll('#timeline .timeline-step');
+      const stepColours = Array.from(steps).map(function (step) { return win.getComputedStyle(step.querySelector('.timeline-dot')).backgroundColor; });
+      assert(steps[0].classList.contains('step-1') && steps[3].classList.contains('step-4'), 'Steps carry colour classes');
+      assert(new Set(stepColours).size === 4, 'Each step has a distinct colour');
+
+      const toggle = doc.getElementById('theme-toggle');
+      const root = doc.documentElement;
+      const startTheme = root.dataset.theme;
+      const startBg = win.getComputedStyle(root).getPropertyValue('--bg').trim();
+      toggle.click();
+      assert(root.dataset.theme !== startTheme, 'Toggle switches theme');
+      assert(toggle.getAttribute('aria-pressed') === String(root.dataset.theme === 'dark'), 'Toggle state is announced');
+      assert(win.getComputedStyle(root).getPropertyValue('--bg').trim() !== startBg, 'Theme changes page colours');
+      assert(win.localStorage.getItem('sequence-studio-theme') === root.dataset.theme, 'Theme choice is remembered');
+      toggle.click();
+      assert(root.dataset.theme === startTheme, 'Toggle switches back');
+      win.localStorage.removeItem('sequence-studio-theme');
+
       for (const width of [360, 768, 1280]) {
         frame.style.width = width + 'px';
         await nextTurn();
